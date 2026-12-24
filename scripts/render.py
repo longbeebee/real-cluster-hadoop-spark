@@ -57,6 +57,7 @@ for index in range(1, 4):
     })
     yarn = {'yarn.resourcemanager.ha.enabled':'true','yarn.resourcemanager.cluster-id':'demo-yarn',
         'yarn.resourcemanager.ha.rm-ids':'rm1,rm2','yarn.resourcemanager.hostname.rm1':n[0], 'yarn.resourcemanager.hostname.rm2':n[1],
+        'yarn.resourcemanager.webapp.address.rm1':n[0]+':8088', 'yarn.resourcemanager.webapp.address.rm2':n[1]+':8088',
         'yarn.resourcemanager.zk-address':zk,'yarn.resourcemanager.recovery.enabled':'true',
         'yarn.resourcemanager.store.class':'org.apache.hadoop.yarn.server.resourcemanager.recovery.ZKRMStateStore',
         'yarn.nodemanager.aux-services':'mapreduce_shuffle',

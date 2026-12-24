@@ -2,3 +2,4 @@ config/cluster.env
 build/
 __pycache__/
 *.pyc
+*.pem
