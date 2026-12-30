@@ -1,6 +1,81 @@
 # Demo Hadoop/Spark cluster trên 3 EC2
 
-Một HDFS/YARN cluster trải trên ba EC2 Ubuntu 22.04; MapReduce và Spark là hai job riêng cùng đọc HDFS. Bộ này dành cho **demo trong mạng tin cậy**, chưa phải cấu hình production. Chưa tự tạo EC2 hoặc chạy lệnh trên AWS.
+Một HDFS/YARN cluster trải trên ba EC2; MapReduce và Spark là hai job riêng cùng đọc HDFS. Repository gồm demo phân loại cảm xúc bằng KNN và demo WordCount ban đầu. Bộ này dành cho **demo trong mạng tin cậy**, chưa phải cấu hình production.
+
+## Demo KNN phân loại cảm xúc
+
+Mục tiêu là phân loại nội dung phản hồi tiếng Việt thành `positive`, `negative` hoặc `neutral`. Dữ liệu tại `data/sentiment/` là **dữ liệu tổng hợp để demo**, không phải phản hồi khách hàng thật hay tập benchmark: 180 dòng train từ 30 cụm câu mẫu và 9 câu kiểm tra được tạo thủ công. Kết quả 9/9 trên tập này không chứng minh độ chính xác với dữ liệu thực tế; muốn đánh giá cần tập dữ liệu thật được gán nhãn độc lập, tránh rò rỉ train/test, và đo trên nhiều trường hợp, bao gồm phủ định, mỉa mai và mất dấu tiếng Việt.
+
+### Thuật toán và luồng xử lý
+
+- Chuẩn hóa Unicode NFC, đưa chữ về dạng casefold rồi tách từ theo chuỗi ký tự Unicode chữ/số. Mỗi văn bản là tập từ nhị phân; điểm tương đồng là cosine `|A ∩ B| / sqrt(|A| × |B|)`.
+- Từng query được so với từng dòng train. Chọn `k` mẫu có điểm cao nhất; khi điểm bằng nhau, ưu tiên training ID theo thứ tự từ điển. Nhãn được bình chọn theo đa số; nếu hòa phiếu, nhãn theo thứ tự từ điển được chọn. Nếu không mẫu nào có từ trùng query, trả `unknown` với 0 phiếu. `k` mặc định là 3 và phải không lớn hơn số dòng train.
+- **MapReduce:** nhiều mapper đọc các input split của train, mỗi mapper giữ tối đa k candidate tốt nhất cho mỗi query rồi phát cặp `(query_id, candidate)`; Hadoop shuffle/sort theo query; reducer gộp top-k và bình chọn. Dùng Hadoop Streaming, không cần thư viện Python ngoài.
+- **Spark:** các partition train được xử lý bằng RDD, `mapPartitions` tính điểm và giữ top-k cục bộ; `combineByKey` gộp top-k toàn cục, rồi bình chọn. Cùng một module thuật toán được dùng cho cả hai luồng.
+- Query được đưa tới các worker qua distributed cache/SparkFiles. Các nhãn expected chỉ dùng cho đánh giá, không tham gia tính điểm hay bình chọn.
+
+Đây là KNN so sánh trực tiếp với train, không có bước huấn luyện model tham số. Chi phí tính điểm tỷ lệ với `số câu train × số query`; mỗi worker đọc toàn bộ file query. Mỗi partition chỉ phát tối đa k candidate cho mỗi query để giảm shuffle; vẫn cần chia lô query và tối ưu tìm kiếm cho workload lớn.
+
+### Định dạng dữ liệu
+
+UTF-8 TSV, không header; mỗi dòng là một bản ghi, không chứa tab hoặc xuống dòng trong trường văn bản:
+
+```text
+# train.tsv: id<TAB>label<TAB>text
+pos-01<TAB>positive<TAB>giao hàng nhanh và cẩn thận
+# queries.tsv: id<TAB>text[<TAB>expected_label]
+q01<TAB>sản phẩm tốt và giao nhanh<TAB>positive
+q02<TAB>văn bản cần dự đoán
+```
+
+Các dòng bắt đầu `#` ở trên chỉ mô tả cấu trúc, **không đưa vào file**. Training ID và query ID phải duy nhất trong từng file; nhãn train là `positive`, `negative`, `neutral`. Cột expected là tùy chọn khi dự đoán, nhưng bắt buộc với `evaluate-knn.py`. Không đưa thông tin bí mật vào text nếu các node không được tin cậy. File query trên HDFS cần tên `queries.tsv` để distributed cache không trùng tên.
+
+### Đưa dữ liệu lên HDFS và chạy
+
+Trên **node submit EC2** trong thư mục repository, sau khi đồng bộ source mới:
+
+```bash
+python3 scripts/validate-sentiment-data.py data/sentiment/train.tsv data/sentiment/queries.tsv
+bash scripts/upload-sentiment.sh
+```
+
+Script upload kiểm tra dữ liệu, copy vào thư mục staging HDFS riêng, đọc lại và so sánh SHA-256 với bản local rồi mới công bố `/demo/sentiment/v1`. Nếu đường dẫn đã tồn tại, script dừng và không ghi đè. Để tạo phiên bản khác, ví dụ `bash scripts/upload-sentiment.sh /demo/sentiment/v2`. Quy trình demo giả định chỉ một uploader cho mỗi đường dẫn phiên bản; không dùng để điều phối nhiều uploader đồng thời. Thư mục staging còn lại khi upload thất bại cần được kiểm tra trước khi dọn.
+
+Tạo tập tải lớn tối thiểu 300 MiB và upload vào phiên bản riêng (chạy trên node submit):
+
+```bash
+python3 scripts/generate-large-sentiment-data.py --mib 300
+bash scripts/upload-sentiment.sh /demo/sentiment/v2-large data/generated/sentiment-large
+bash scripts/run-knn.sh mapreduce large01 /demo/sentiment/v2-large/train.tsv /demo/sentiment/v2-large/queries.tsv 3
+bash scripts/run-knn.sh spark large01 /demo/sentiment/v2-large/train.tsv /demo/sentiment/v2-large/queries.tsv 3
+```
+
+File lớn được sinh có tính lặp lại, với ID duy nhất nhưng **lặp lại các câu mẫu**. Nó dùng để thử nhiều block và tải phân tán, không làm tăng sự đa dạng ngôn ngữ hoặc độ tin cậy của đánh giá. Thư mục `data/generated/` không được commit vào Git; generator từ chối ghi đè dữ liệu đã có. HDFS mặc định block 128 MiB sẽ chia file train 300 MiB thành 3 block, mỗi block có tối đa 3 replica trên 3 node.
+
+```bash
+bash scripts/run-knn.sh mapreduce run01
+bash scripts/run-knn.sh spark run01
+```
+
+Hai lệnh chạy độc lập và ghi riêng vào `/demo/sentiment/output/run01/mapreduce` và `/demo/sentiment/output/run01/spark`. Lần chạy lại phải chọn run ID mới; script không ghi đè output cũ. Để dùng dataset khác hoặc đổi k:
+
+```bash
+bash scripts/run-knn.sh spark run02 /demo/sentiment/v2/train.tsv /demo/sentiment/v2/queries.tsv 3
+```
+
+Kết quả có cấu trúc `query_id<TAB>predicted_label<TAB>votes<TAB>k`. Kiểm tra `_SUCCESS` trước khi sử dụng output; so sánh các dòng sau khi sort vì thứ tự file output phân tán không được bảo đảm:
+
+```bash
+/opt/hadoop/bin/hdfs dfs -cat '/demo/sentiment/output/run01/mapreduce/part-*' | sort
+/opt/hadoop/bin/hdfs dfs -cat '/demo/sentiment/output/run01/spark/part-*' | sort
+/opt/hadoop/bin/hdfs dfs -cat '/demo/sentiment/output/run01/spark/part-*' | python3 scripts/evaluate-knn.py data/sentiment/queries.tsv
+```
+
+Kiểm tra replica input bằng `hdfs fsck /demo/sentiment/v1 -files -blocks -locations`. Với dataset demo, mỗi file nhỏ hơn block size và chỉ có **một block**, nhưng HDFS replication factor 3 lưu block đó trên 3 DataNode. MapReduce yêu cầu 6 input split và Spark yêu cầu ít nhất 6 partition để có thể xử lý song song; số split/partition và vị trí task thực tế phụ thuộc input và scheduler, cần xác nhận trong YARN/Spark UI. Replication không thay thế backup độc lập.
+
+Để tạo khoảng thời gian quan sát retry trong diễn tập lỗi, có thể đặt `KNN_DEMO_PAUSE_SECONDS=25` trước lệnh chạy. Mỗi mapper/partition sẽ tạm dừng sau bản ghi đầu tiên; mặc định là 0 và giá trị tối đa là 60. Đây là công cụ demo, không phải tối ưu hiệu năng. Khi mất worker, job có thể retry task; kiểm tra kết quả cuối, `_SUCCESS` và checksum thay vì coi một task attempt là toàn bộ job. Không khẳng định chịu được mất cả cluster, ghi dữ liệu đang mở, hoặc output tới hệ thống ngoài HDFS.
+
+Chạy kiểm tra thuật toán cục bộ bằng `python3 -m unittest discover -s tests -v`. Nếu Hadoop Streaming trả lỗi sau khi job hoàn tất, kiểm tra thêm trạng thái YARN, `_SUCCESS` và log: một số cấu hình thiếu JobHistory Server có thể làm client không truy vấn được lịch sử dù YARN báo job thành công. Không tự động coi exit code lỗi là kết quả dự đoán hợp lệ.
 
 ## Kiến trúc và giới hạn
 
@@ -12,6 +87,8 @@ Một HDFS/YARN cluster trải trên ba EC2 Ubuntu 22.04; MapReduce và Spark l�
 | JournalNode / ZooKeeper | Có | Có | Có |
 
 HDFS replication 3; với 3 DataNode mỗi block có tối đa 3 bản, trên 3 VM. Khi một VM ngừng, còn hai bản và quorum 2/3; không thể khôi phục đủ 3 bản cho tới khi có DataNode thứ ba. Nếu ba EC2 cùng AZ thì mất AZ có thể mất cả cluster. Lưu backup bên ngoài cluster: replication không bảo vệ khỏi xóa nhầm hay lỗi cùng lúc. Không có bảo đảm RPO=0 cho dữ liệu đang ghi khi VM lỗi.
+
+Để demo nhanh, `dfs.namenode.heartbeat.recheck-interval` là 60000 ms. Với `dfs.heartbeat.interval` mặc định 3 giây, Hadoop tính ngưỡng hết hạn heartbeat là khoảng 150 giây; thời điểm monitor xử lý còn phụ thuộc chu kỳ kiểm tra. Đây không phải cam kết phát hiện lỗi trong 1 phút.
 
 NameNode cấu hình `sshfence`: chỉ có thể cô lập tiến trình cũ khi SSH hoạt động và lệnh fencing thành công. **Mất mạng hoặc VM không thể SSH không chứng minh VM đã tắt**; không thay bằng `shell(true)`. Khi failover không hoàn tất, xác minh và cô lập/tắt EC2 cũ qua AWS trước khi can thiệp. Với production cần thiết kế và kiểm thử fencing cấp hạ tầng, bảo mật, backup và giám sát. RM HA không đảm bảo mọi job đang chạy tiếp tục; job có thể cần chạy lại. Ba VM là cấu hình tối thiểu, tài nguyên và khả năng chịu lỗi đồng thời hạn chế.
 
@@ -136,6 +213,12 @@ spark    2
 ```
 
 Các cột cách nhau bằng tab. Script không xóa output; mỗi lần dùng run ID mới. File mẫu nhỏ nhằm kiểm tra chức năng, **không chứng minh xử lý nhiều block**. Để trình diễn nhiều block và nhiều task, tạo dataset lớn hơn kích thước block cấu hình, kiểm tra `hdfs fsck /demo/input -files -blocks -locations`, và xem task trên YARN UI. Hai job dùng cùng quy tắc tách từ ASCII chữ/số. Không thêm file mẫu trùng tên nếu đã tồn tại.
+
+Để chạy hai job với một dataset HDFS khác, truyền đường dẫn làm tham số thứ hai:
+
+```bash
+bash scripts/run-jobs.sh multiblock01 /demo/multiblock/v1/wordcount.txt
+```
 
 ## 5. Demo lỗi và đối chiếu dữ liệu
 

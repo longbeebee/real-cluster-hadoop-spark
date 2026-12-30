@@ -1,0 +1,180 @@
+pos-00-00	positive	rất hài lòng đơn hàng hôm nay
+pos-00-01	positive	rất hài lòng khi mua ở cửa hàng
+pos-00-02	positive	rất hài lòng sau khi dùng sản phẩm
+pos-00-03	positive	rất hài lòng lần mua đầu tiên
+pos-00-04	positive	rất hài lòng sau khi nhận hàng
+pos-00-05	positive	rất hài lòng theo thông tin trên ứng dụng
+pos-01-00	positive	chất lượng tuyệt vời đơn hàng hôm nay
+pos-01-01	positive	chất lượng tuyệt vời khi mua ở cửa hàng
+pos-01-02	positive	chất lượng tuyệt vời sau khi dùng sản phẩm
+pos-01-03	positive	chất lượng tuyệt vời lần mua đầu tiên
+pos-01-04	positive	chất lượng tuyệt vời sau khi nhận hàng
+pos-01-05	positive	chất lượng tuyệt vời theo thông tin trên ứng dụng
+pos-02-00	positive	giao hàng nhanh đơn hàng hôm nay
+pos-02-01	positive	giao hàng nhanh khi mua ở cửa hàng
+pos-02-02	positive	giao hàng nhanh sau khi dùng sản phẩm
+pos-02-03	positive	giao hàng nhanh lần mua đầu tiên
+pos-02-04	positive	giao hàng nhanh sau khi nhận hàng
+pos-02-05	positive	giao hàng nhanh theo thông tin trên ứng dụng
+pos-03-00	positive	sản phẩm tốt đơn hàng hôm nay
+pos-03-01	positive	sản phẩm tốt khi mua ở cửa hàng
+pos-03-02	positive	sản phẩm tốt sau khi dùng sản phẩm
+pos-03-03	positive	sản phẩm tốt lần mua đầu tiên
+pos-03-04	positive	sản phẩm tốt sau khi nhận hàng
+pos-03-05	positive	sản phẩm tốt theo thông tin trên ứng dụng
+pos-04-00	positive	nhân viên thân thiện đơn hàng hôm nay
+pos-04-01	positive	nhân viên thân thiện khi mua ở cửa hàng
+pos-04-02	positive	nhân viên thân thiện sau khi dùng sản phẩm
+pos-04-03	positive	nhân viên thân thiện lần mua đầu tiên
+pos-04-04	positive	nhân viên thân thiện sau khi nhận hàng
+pos-04-05	positive	nhân viên thân thiện theo thông tin trên ứng dụng
+pos-05-00	positive	đóng gói cẩn thận đơn hàng hôm nay
+pos-05-01	positive	đóng gói cẩn thận khi mua ở cửa hàng
+pos-05-02	positive	đóng gói cẩn thận sau khi dùng sản phẩm
+pos-05-03	positive	đóng gói cẩn thận lần mua đầu tiên
+pos-05-04	positive	đóng gói cẩn thận sau khi nhận hàng
+pos-05-05	positive	đóng gói cẩn thận theo thông tin trên ứng dụng
+pos-06-00	positive	trải nghiệm thú vị đơn hàng hôm nay
+pos-06-01	positive	trải nghiệm thú vị khi mua ở cửa hàng
+pos-06-02	positive	trải nghiệm thú vị sau khi dùng sản phẩm
+pos-06-03	positive	trải nghiệm thú vị lần mua đầu tiên
+pos-06-04	positive	trải nghiệm thú vị sau khi nhận hàng
+pos-06-05	positive	trải nghiệm thú vị theo thông tin trên ứng dụng
+pos-07-00	positive	giá cả hợp lý đơn hàng hôm nay
+pos-07-01	positive	giá cả hợp lý khi mua ở cửa hàng
+pos-07-02	positive	giá cả hợp lý sau khi dùng sản phẩm
+pos-07-03	positive	giá cả hợp lý lần mua đầu tiên
+pos-07-04	positive	giá cả hợp lý sau khi nhận hàng
+pos-07-05	positive	giá cả hợp lý theo thông tin trên ứng dụng
+pos-08-00	positive	dịch vụ chu đáo đơn hàng hôm nay
+pos-08-01	positive	dịch vụ chu đáo khi mua ở cửa hàng
+pos-08-02	positive	dịch vụ chu đáo sau khi dùng sản phẩm
+pos-08-03	positive	dịch vụ chu đáo lần mua đầu tiên
+pos-08-04	positive	dịch vụ chu đáo sau khi nhận hàng
+pos-08-05	positive	dịch vụ chu đáo theo thông tin trên ứng dụng
+pos-09-00	positive	sẽ ủng hộ tiếp đơn hàng hôm nay
+pos-09-01	positive	sẽ ủng hộ tiếp khi mua ở cửa hàng
+pos-09-02	positive	sẽ ủng hộ tiếp sau khi dùng sản phẩm
+pos-09-03	positive	sẽ ủng hộ tiếp lần mua đầu tiên
+pos-09-04	positive	sẽ ủng hộ tiếp sau khi nhận hàng
+pos-09-05	positive	sẽ ủng hộ tiếp theo thông tin trên ứng dụng
+neg-00-00	negative	rất thất vọng đơn hàng hôm nay
+neg-00-01	negative	rất thất vọng khi mua ở cửa hàng
+neg-00-02	negative	rất thất vọng sau khi dùng sản phẩm
+neg-00-03	negative	rất thất vọng lần mua đầu tiên
+neg-00-04	negative	rất thất vọng sau khi nhận hàng
+neg-00-05	negative	rất thất vọng theo thông tin trên ứng dụng
+neg-01-00	negative	chất lượng tệ đơn hàng hôm nay
+neg-01-01	negative	chất lượng tệ khi mua ở cửa hàng
+neg-01-02	negative	chất lượng tệ sau khi dùng sản phẩm
+neg-01-03	negative	chất lượng tệ lần mua đầu tiên
+neg-01-04	negative	chất lượng tệ sau khi nhận hàng
+neg-01-05	negative	chất lượng tệ theo thông tin trên ứng dụng
+neg-02-00	negative	giao hàng chậm đơn hàng hôm nay
+neg-02-01	negative	giao hàng chậm khi mua ở cửa hàng
+neg-02-02	negative	giao hàng chậm sau khi dùng sản phẩm
+neg-02-03	negative	giao hàng chậm lần mua đầu tiên
+neg-02-04	negative	giao hàng chậm sau khi nhận hàng
+neg-02-05	negative	giao hàng chậm theo thông tin trên ứng dụng
+neg-03-00	negative	sản phẩm hỏng đơn hàng hôm nay
+neg-03-01	negative	sản phẩm hỏng khi mua ở cửa hàng
+neg-03-02	negative	sản phẩm hỏng sau khi dùng sản phẩm
+neg-03-03	negative	sản phẩm hỏng lần mua đầu tiên
+neg-03-04	negative	sản phẩm hỏng sau khi nhận hàng
+neg-03-05	negative	sản phẩm hỏng theo thông tin trên ứng dụng
+neg-04-00	negative	nhân viên thiếu lịch sự đơn hàng hôm nay
+neg-04-01	negative	nhân viên thiếu lịch sự khi mua ở cửa hàng
+neg-04-02	negative	nhân viên thiếu lịch sự sau khi dùng sản phẩm
+neg-04-03	negative	nhân viên thiếu lịch sự lần mua đầu tiên
+neg-04-04	negative	nhân viên thiếu lịch sự sau khi nhận hàng
+neg-04-05	negative	nhân viên thiếu lịch sự theo thông tin trên ứng dụng
+neg-05-00	negative	đóng gói cẩu thả đơn hàng hôm nay
+neg-05-01	negative	đóng gói cẩu thả khi mua ở cửa hàng
+neg-05-02	negative	đóng gói cẩu thả sau khi dùng sản phẩm
+neg-05-03	negative	đóng gói cẩu thả lần mua đầu tiên
+neg-05-04	negative	đóng gói cẩu thả sau khi nhận hàng
+neg-05-05	negative	đóng gói cẩu thả theo thông tin trên ứng dụng
+neg-06-00	negative	trải nghiệm tồi đơn hàng hôm nay
+neg-06-01	negative	trải nghiệm tồi khi mua ở cửa hàng
+neg-06-02	negative	trải nghiệm tồi sau khi dùng sản phẩm
+neg-06-03	negative	trải nghiệm tồi lần mua đầu tiên
+neg-06-04	negative	trải nghiệm tồi sau khi nhận hàng
+neg-06-05	negative	trải nghiệm tồi theo thông tin trên ứng dụng
+neg-07-00	negative	giá cả quá đắt đơn hàng hôm nay
+neg-07-01	negative	giá cả quá đắt khi mua ở cửa hàng
+neg-07-02	negative	giá cả quá đắt sau khi dùng sản phẩm
+neg-07-03	negative	giá cả quá đắt lần mua đầu tiên
+neg-07-04	negative	giá cả quá đắt sau khi nhận hàng
+neg-07-05	negative	giá cả quá đắt theo thông tin trên ứng dụng
+neg-08-00	negative	dịch vụ kém đơn hàng hôm nay
+neg-08-01	negative	dịch vụ kém khi mua ở cửa hàng
+neg-08-02	negative	dịch vụ kém sau khi dùng sản phẩm
+neg-08-03	negative	dịch vụ kém lần mua đầu tiên
+neg-08-04	negative	dịch vụ kém sau khi nhận hàng
+neg-08-05	negative	dịch vụ kém theo thông tin trên ứng dụng
+neg-09-00	negative	không quay lại đơn hàng hôm nay
+neg-09-01	negative	không quay lại khi mua ở cửa hàng
+neg-09-02	negative	không quay lại sau khi dùng sản phẩm
+neg-09-03	negative	không quay lại lần mua đầu tiên
+neg-09-04	negative	không quay lại sau khi nhận hàng
+neg-09-05	negative	không quay lại theo thông tin trên ứng dụng
+neu-00-00	neutral	đã nhận hàng đơn hàng hôm nay
+neu-00-01	neutral	đã nhận hàng khi mua ở cửa hàng
+neu-00-02	neutral	đã nhận hàng sau khi dùng sản phẩm
+neu-00-03	neutral	đã nhận hàng lần mua đầu tiên
+neu-00-04	neutral	đã nhận hàng sau khi nhận hàng
+neu-00-05	neutral	đã nhận hàng theo thông tin trên ứng dụng
+neu-01-00	neutral	sản phẩm màu xanh đơn hàng hôm nay
+neu-01-01	neutral	sản phẩm màu xanh khi mua ở cửa hàng
+neu-01-02	neutral	sản phẩm màu xanh sau khi dùng sản phẩm
+neu-01-03	neutral	sản phẩm màu xanh lần mua đầu tiên
+neu-01-04	neutral	sản phẩm màu xanh sau khi nhận hàng
+neu-01-05	neutral	sản phẩm màu xanh theo thông tin trên ứng dụng
+neu-02-00	neutral	gói hàng có hai món đơn hàng hôm nay
+neu-02-01	neutral	gói hàng có hai món khi mua ở cửa hàng
+neu-02-02	neutral	gói hàng có hai món sau khi dùng sản phẩm
+neu-02-03	neutral	gói hàng có hai món lần mua đầu tiên
+neu-02-04	neutral	gói hàng có hai món sau khi nhận hàng
+neu-02-05	neutral	gói hàng có hai món theo thông tin trên ứng dụng
+neu-03-00	neutral	đơn hàng đến hôm nay đơn hàng hôm nay
+neu-03-01	neutral	đơn hàng đến hôm nay khi mua ở cửa hàng
+neu-03-02	neutral	đơn hàng đến hôm nay sau khi dùng sản phẩm
+neu-03-03	neutral	đơn hàng đến hôm nay lần mua đầu tiên
+neu-03-04	neutral	đơn hàng đến hôm nay sau khi nhận hàng
+neu-03-05	neutral	đơn hàng đến hôm nay theo thông tin trên ứng dụng
+neu-04-00	neutral	sản phẩm có kích thước vừa đơn hàng hôm nay
+neu-04-01	neutral	sản phẩm có kích thước vừa khi mua ở cửa hàng
+neu-04-02	neutral	sản phẩm có kích thước vừa sau khi dùng sản phẩm
+neu-04-03	neutral	sản phẩm có kích thước vừa lần mua đầu tiên
+neu-04-04	neutral	sản phẩm có kích thước vừa sau khi nhận hàng
+neu-04-05	neutral	sản phẩm có kích thước vừa theo thông tin trên ứng dụng
+neu-05-00	neutral	đã xem thông tin đơn hàng hôm nay
+neu-05-01	neutral	đã xem thông tin khi mua ở cửa hàng
+neu-05-02	neutral	đã xem thông tin sau khi dùng sản phẩm
+neu-05-03	neutral	đã xem thông tin lần mua đầu tiên
+neu-05-04	neutral	đã xem thông tin sau khi nhận hàng
+neu-05-05	neutral	đã xem thông tin theo thông tin trên ứng dụng
+neu-06-00	neutral	nhân viên gọi điện đơn hàng hôm nay
+neu-06-01	neutral	nhân viên gọi điện khi mua ở cửa hàng
+neu-06-02	neutral	nhân viên gọi điện sau khi dùng sản phẩm
+neu-06-03	neutral	nhân viên gọi điện lần mua đầu tiên
+neu-06-04	neutral	nhân viên gọi điện sau khi nhận hàng
+neu-06-05	neutral	nhân viên gọi điện theo thông tin trên ứng dụng
+neu-07-00	neutral	đơn hàng đang vận chuyển đơn hàng hôm nay
+neu-07-01	neutral	đơn hàng đang vận chuyển khi mua ở cửa hàng
+neu-07-02	neutral	đơn hàng đang vận chuyển sau khi dùng sản phẩm
+neu-07-03	neutral	đơn hàng đang vận chuyển lần mua đầu tiên
+neu-07-04	neutral	đơn hàng đang vận chuyển sau khi nhận hàng
+neu-07-05	neutral	đơn hàng đang vận chuyển theo thông tin trên ứng dụng
+neu-08-00	neutral	sản phẩm như mô tả đơn hàng hôm nay
+neu-08-01	neutral	sản phẩm như mô tả khi mua ở cửa hàng
+neu-08-02	neutral	sản phẩm như mô tả sau khi dùng sản phẩm
+neu-08-03	neutral	sản phẩm như mô tả lần mua đầu tiên
+neu-08-04	neutral	sản phẩm như mô tả sau khi nhận hàng
+neu-08-05	neutral	sản phẩm như mô tả theo thông tin trên ứng dụng
+neu-09-00	neutral	đã thanh toán đơn hàng đơn hàng hôm nay
+neu-09-01	neutral	đã thanh toán đơn hàng khi mua ở cửa hàng
+neu-09-02	neutral	đã thanh toán đơn hàng sau khi dùng sản phẩm
+neu-09-03	neutral	đã thanh toán đơn hàng lần mua đầu tiên
+neu-09-04	neutral	đã thanh toán đơn hàng sau khi nhận hàng
+neu-09-05	neutral	đã thanh toán đơn hàng theo thông tin trên ứng dụng
