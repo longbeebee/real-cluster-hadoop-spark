@@ -30,3 +30,13 @@ EC2 `i-095abd027b67326bc` đã stopped. YARN còn 2 worker; train/query đọc �
 Sau khi khởi động lại node 3 và bốn daemon: 3 DataNode, 3 NodeManager; `fsck` input HEALTHY, mỗi file `Live_repl=3`, 0 missing/under-replicated block; checksum input không đổi. Public IP EC2 có thể thay đổi sau stop/start.
 
 Đây là xác nhận trong một lần diễn tập đối với file đã đóng, job batch và mất một worker. Không chứng minh RPO=0 khi đang ghi, backup, mất NameNode active, mất Spark driver hay mất toàn cluster. HDFS replication không thay thế backup. Trong test MapReduce khác trước đây, client từng trả lỗi kết nối JobHistory Server sau khi YARN báo SUCCEEDED; luôn kiểm tra cả exit code, trạng thái YARN, log và `_SUCCESS`.
+
+## Tập train lớn và tối ưu top-k
+
+Tập `/demo/sentiment/v2-large/train.tsv` được sinh tái lập từ 180 câu train demo, có 4.231.924 dòng và 314.572.841 byte (~300 MiB). Các câu được lặp lại với ID duy nhất; không coi các dòng này là các ý kiến thực tế độc lập. SHA-256 bản local và HDFS là `10bea363640616bd7edad8586cbee602cdb4bbd8bed727294b719c49aaf058e4`. File train có 3 block HDFS, mỗi block có 3 replica; query có 1 block, 3 replica.
+
+Tối ưu top-k theo mapper/partition vẫn cho cùng kết quả với baseline trên tập nhỏ. Với tập lớn, MapReduce `application_1798086259628_0025` xử lý 6 input split, 4.231.924 map input records, phát 162 map output records và 9 dòng kết quả; Spark `application_1798086259628_0026` có task stage 0 trên cả 3 node. Hai output `/demo/sentiment/output/large-v1/{mapreduce,spark}` khớp nhau và khớp 9/9 nhãn query tổng hợp. Con số này không phải benchmark chất lượng; câu train lặp lại có thể ảnh hưởng kết quả láng giềng và biểu quyết.
+
+Diễn tập lỗi với tập lớn: `KNN_DEMO_PAUSE_SECONDS=25` được dùng để quan sát MapReduce `application_1798086259628_0027`; hai map attempt đang chạy trên node 3 khi EC2 bị stop. ApplicationMaster có hai attempt FAILED, trong đó attempt thứ hai báo lost node; attempt thứ ba chạy trên node còn lại và job hoàn tất thành công. Spark `application_1798086259628_0028` được submit khi node 3 đã stopped, cũng thành công. Output `/demo/sentiment/output/large-failure-v1/{mapreduce,spark}` đều có `_SUCCESS` và khớp output baseline tương ứng. Trong lúc node 3 tắt, `fsck` báo 4 block input còn 2 replica, 0 missing; SHA-256 train không đổi. Phép thử này không tắt node giữa lúc Spark trên tập lớn đang chạy; trường hợp Spark mất executor giữa task được kiểm chứng ở tập nhỏ trong mục trước.
+
+Sau khi khôi phục node 3 và bốn daemon, HDFS báo 3 DataNode, YARN 3 NodeManager; `fsck` dataset lớn HEALTHY, 3 replica/block và không có block thiếu; checksum train không đổi.
