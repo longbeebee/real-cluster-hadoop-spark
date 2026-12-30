@@ -2,8 +2,8 @@
 set -euo pipefail
 engine=${1:?Usage: run-knn.sh mapreduce\|spark RUN_ID [TRAIN_HDFS] [QUERIES_HDFS] [K]}
 run_id=${2:?Usage: run-knn.sh mapreduce\|spark RUN_ID [TRAIN_HDFS] [QUERIES_HDFS] [K]}
-train=${3:-/demo/sentiment/v1/train.tsv}
-queries=${4:-/demo/sentiment/v1/queries.tsv}
+train=${3:-/demo/sentiment/uit-vsfc-v1/train.tsv}
+queries=${4:-/demo/sentiment/uit-vsfc-v1/queries.tsv}
 k=${5:-3}
 pause=${KNN_DEMO_PAUSE_SECONDS:-0}
 [[ $engine == mapreduce || $engine == spark ]] || { echo 'engine must be mapreduce or spark' >&2; exit 1; }

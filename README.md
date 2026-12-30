@@ -4,7 +4,7 @@ Một HDFS/YARN cluster trải trên ba EC2; MapReduce và Spark là hai job ri�
 
 ## Demo KNN phân loại cảm xúc
 
-Mục tiêu là phân loại nội dung phản hồi tiếng Việt thành `positive`, `negative` hoặc `neutral`. Dữ liệu tại `data/sentiment/` là **dữ liệu tổng hợp để demo**, không phải phản hồi khách hàng thật hay tập benchmark: 180 dòng train từ 30 cụm câu mẫu và 9 câu kiểm tra được tạo thủ công. Kết quả 9/9 trên tập này không chứng minh độ chính xác với dữ liệu thực tế; muốn đánh giá cần tập dữ liệu thật được gán nhãn độc lập, tránh rò rỉ train/test, và đo trên nhiều trường hợp, bao gồm phủ định, mỉa mai và mất dấu tiếng Việt.
+Mục tiêu là phân loại phản hồi tiếng Việt thành `positive`, `negative` hoặc `neutral`. Bộ dữ liệu chính tại `data/sentiment/` dùng UIT-VSFC: 11.426 câu train và 3.166 câu test gán nhãn, có phân bố lớp lệch và không có câu trùng nguyên văn giữa hai split. Đây là phản hồi sinh viên về giáo dục, không đại diện cho mọi miền văn bản hay review thương mại. Nguồn, giấy phép CC BY-NC-SA 4.0 và trích dẫn được ghi tại [`data/sentiment/README.md`](data/sentiment/README.md). Kết quả trên tập test này chỉ đánh giá miền UIT-VSFC và thuật toán KNN bag-of-words hiện tại.
 
 ### Thuật toán và luồng xử lý
 
@@ -36,21 +36,23 @@ Trên **node submit EC2** trong thư mục repository, sau khi đồng bộ sour
 
 ```bash
 python3 scripts/validate-sentiment-data.py data/sentiment/train.tsv data/sentiment/queries.tsv
-bash scripts/upload-sentiment.sh
+bash scripts/upload-sentiment.sh /demo/sentiment/uit-vsfc-v1
 ```
 
-Script upload kiểm tra dữ liệu, copy vào thư mục staging HDFS riêng, đọc lại và so sánh SHA-256 với bản local rồi mới công bố `/demo/sentiment/v1`. Nếu đường dẫn đã tồn tại, script dừng và không ghi đè. Để tạo phiên bản khác, ví dụ `bash scripts/upload-sentiment.sh /demo/sentiment/v2`. Quy trình demo giả định chỉ một uploader cho mỗi đường dẫn phiên bản; không dùng để điều phối nhiều uploader đồng thời. Thư mục staging còn lại khi upload thất bại cần được kiểm tra trước khi dọn.
+Tạo lại TSV từ CSV nguồn đã kèm trong repo bằng `python3 scripts/prepare-sentiment-data.py`. File test dùng đúng split test UIT-VSFC; không chuyển test sang train khi báo cáo kết quả.
+
+Script upload kiểm tra dữ liệu, copy vào thư mục staging HDFS riêng, đọc lại và so sánh SHA-256 với bản local rồi mới công bố `/demo/sentiment/uit-vsfc-v1`. Nếu đường dẫn đã tồn tại, script dừng và không ghi đè; chọn version path mới khi cập nhật data.
 
 Tạo tập tải lớn tối thiểu 300 MiB và upload vào phiên bản riêng (chạy trên node submit):
 
 ```bash
 python3 scripts/generate-large-sentiment-data.py --mib 300
 bash scripts/upload-sentiment.sh /demo/sentiment/v2-large data/generated/sentiment-large
-bash scripts/run-knn.sh mapreduce large01 /demo/sentiment/v2-large/train.tsv /demo/sentiment/v2-large/queries.tsv 3
-bash scripts/run-knn.sh spark large01 /demo/sentiment/v2-large/train.tsv /demo/sentiment/v2-large/queries.tsv 3
+bash scripts/run-knn.sh mapreduce large01 /demo/sentiment/v2-large/train.tsv /demo/sentiment/v2-large/queries.tsv
+bash scripts/run-knn.sh spark large01 /demo/sentiment/v2-large/train.tsv /demo/sentiment/v2-large/queries.tsv
 ```
 
-File lớn được sinh có tính lặp lại, với ID duy nhất nhưng **lặp lại các câu mẫu**. Nó dùng để thử nhiều block và tải phân tán, không làm tăng sự đa dạng ngôn ngữ hoặc độ tin cậy của đánh giá. Thư mục `data/generated/` không được commit vào Git; generator từ chối ghi đè dữ liệu đã có. HDFS mặc định block 128 MiB sẽ chia file train 300 MiB thành 3 block, mỗi block có tối đa 3 replica trên 3 node.
+File 300 MiB được sinh bằng cách lặp các dòng UIT-VSFC với ID duy nhất để tạo tải và nhiều HDFS block; đây là **load-test artifact**, không phải mở rộng tập benchmark hay thêm ý kiến độc lập. Tập đánh giá chính vẫn là 11.426 train và 3.166 test đa dạng trong `data/sentiment/`. Thư mục `data/generated/` không được commit vào Git; generator từ chối ghi đè dữ liệu đã có. HDFS mặc định block 128 MiB sẽ chia file train 300 MiB thành 3 block, mỗi block có tối đa 3 replica trên 3 node.
 
 ```bash
 bash scripts/run-knn.sh mapreduce run01
@@ -60,7 +62,7 @@ bash scripts/run-knn.sh spark run01
 Hai lệnh chạy độc lập và ghi riêng vào `/demo/sentiment/output/run01/mapreduce` và `/demo/sentiment/output/run01/spark`. Lần chạy lại phải chọn run ID mới; script không ghi đè output cũ. Để dùng dataset khác hoặc đổi k:
 
 ```bash
-bash scripts/run-knn.sh spark run02 /demo/sentiment/v2/train.tsv /demo/sentiment/v2/queries.tsv 3
+bash scripts/run-knn.sh spark run02 /demo/sentiment/uit-vsfc-v1/train.tsv /demo/sentiment/uit-vsfc-v1/queries.tsv 3
 ```
 
 Kết quả có cấu trúc `query_id<TAB>predicted_label<TAB>votes<TAB>k`. Kiểm tra `_SUCCESS` trước khi sử dụng output; so sánh các dòng sau khi sort vì thứ tự file output phân tán không được bảo đảm:
@@ -71,7 +73,7 @@ Kết quả có cấu trúc `query_id<TAB>predicted_label<TAB>votes<TAB>k`. Ki�
 /opt/hadoop/bin/hdfs dfs -cat '/demo/sentiment/output/run01/spark/part-*' | python3 scripts/evaluate-knn.py data/sentiment/queries.tsv
 ```
 
-Kiểm tra replica input bằng `hdfs fsck /demo/sentiment/v1 -files -blocks -locations`. Với dataset demo, mỗi file nhỏ hơn block size và chỉ có **một block**, nhưng HDFS replication factor 3 lưu block đó trên 3 DataNode. MapReduce yêu cầu 6 input split và Spark yêu cầu ít nhất 6 partition để có thể xử lý song song; số split/partition và vị trí task thực tế phụ thuộc input và scheduler, cần xác nhận trong YARN/Spark UI. Replication không thay thế backup độc lập.
+Kiểm tra replica input bằng `hdfs fsck /demo/sentiment/uit-vsfc-v1 -files -blocks -locations`. Cả train và test file nhỏ hơn block size nên mỗi file có một block; HDFS replication factor 3 lưu mỗi block trên 3 DataNode. MapReduce yêu cầu 6 input split và Spark yêu cầu ít nhất 6 partition để có thể xử lý song song; số split/partition và vị trí task thực tế phụ thuộc input và scheduler, cần xác nhận trong YARN/Spark UI. Replication không thay thế backup độc lập.
 
 Để tạo khoảng thời gian quan sát retry trong diễn tập lỗi, có thể đặt `KNN_DEMO_PAUSE_SECONDS=25` trước lệnh chạy. Mỗi mapper/partition sẽ tạm dừng sau bản ghi đầu tiên; mặc định là 0 và giá trị tối đa là 60. Đây là công cụ demo, không phải tối ưu hiệu năng. Khi mất worker, job có thể retry task; kiểm tra kết quả cuối, `_SUCCESS` và checksum thay vì coi một task attempt là toàn bộ job. Không khẳng định chịu được mất cả cluster, ghi dữ liệu đang mở, hoặc output tới hệ thống ngoài HDFS.
 
