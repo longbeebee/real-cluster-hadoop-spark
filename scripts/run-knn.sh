@@ -32,7 +32,6 @@ if [[ $engine == mapreduce ]]; then
   "$HADOOP_HOME/bin/hadoop" jar "$streaming" \
     -D mapreduce.job.name=SentimentKNN \
     -D mapreduce.job.maps=6 \
-    -D mapreduce.input.fileinputformat.split.maxsize=2048 \
     -D mapreduce.job.reduces=1 \
     -files "$root/jobs/knn/mapper.py,$root/jobs/knn/reducer.py,$root/jobs/knn/common.py,$query_uri" \
     -cmdenv "KNN_K=$k" -cmdenv "KNN_DEMO_PAUSE_SECONDS=$pause" -mapper 'python3 mapper.py' -reducer 'python3 reducer.py' \
